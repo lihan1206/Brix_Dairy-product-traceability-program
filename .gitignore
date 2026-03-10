@@ -1,0 +1,39 @@
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# build artifacts
+dist/
+build/
+coverage/
+target/
+**/dist/
+**/build/
+**/coverage/
+**/target/
+
+# dependencies / env
+node_modules/
+**/node_modules/
+venv/
+.venv/
+**/venv/
+**/.venv/
+.pytest_cache/
+.mypy_cache/
+__pycache__/
+
+# tests / automation
+test/
+tests/
+**/test/
+**/tests/
+**/__tests__/
+*.test.*
+*.spec.*
+playwright-report/
+cypress/
+
+# unrelated scripts
+*.py

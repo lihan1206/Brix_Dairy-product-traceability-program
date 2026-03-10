@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: dairy-trace-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: dairy_trace
+      TZ: Asia/Shanghai
+    ports:
+      - "4532:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - dairy-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dairy-trace-backend
+    ports:
+      - "8532:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/dairy_trace?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123456
+      TZ: Asia/Shanghai
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dairy-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/trace/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: dairy-trace-frontend
+    ports:
+      - "3532:80"
+    depends_on:
+      - backend
+    networks:
+      - dairy-network
+
+volumes:
+  mysql-data:
+
+networks:
+  dairy-network:
+    driver: bridge
